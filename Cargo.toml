@@ -1,0 +1,14 @@
+[package]
+name = "fractal-explorer"
+version = "0.1.0"
+edition = "2021"
+description = "Explore the Mandelbrot set and its relatives"
+license = "MIT"
+
+[dependencies]
+macroquad = "0.4"
+png = "0.17"
+
+# Fractals are heavy arithmetic: optimise debug builds too.
+[profile.dev]
+opt-level = 3
