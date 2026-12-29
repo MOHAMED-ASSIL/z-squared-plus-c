@@ -1,12 +1,13 @@
-//! Checks the mathematics against facts we know to be true, and that drawing and
-//! saving behave.
+//! Checks the mathematics against facts we know to be true, and that drawing,
+//! moving and saving behave.
 
 use fractal_explorer::colour::PALETTES;
 use fractal_explorer::complex::{complex, Complex};
 use fractal_explorer::fractal::{Fractal, Outcome};
 use fractal_explorer::places::PLACES;
-use fractal_explorer::renderer::{render, save_numbered, save_png, Renderer, Scene};
+use fractal_explorer::renderer::{render, save_numbered, save_png, size_4k, Renderer, Scene};
 use fractal_explorer::view::View;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 const ALL: [Fractal; 4] = [
     Fractal::Mandelbrot,
@@ -45,6 +46,29 @@ fn known_points_of_the_mandelbrot_set() {
             "{re} + {im}i is outside"
         );
     }
+}
+
+#[test]
+fn known_points_of_the_cubic_set() {
+    // On the real line the set ends at 2 / (3√3) = 0.3849...
+    for (re, im) in [(0.0, 0.0), (0.384, 0.0), (-0.384, 0.0), (0.0, 1.0)] {
+        assert!(is_inside(Fractal::Cubic, re, im), "{re} + {im}i is in");
+    }
+    for (re, im) in [(0.386, 0.0), (-0.386, 0.0), (0.0, 1.1)] {
+        assert!(!is_inside(Fractal::Cubic, re, im), "{re} + {im}i is out");
+    }
+}
+
+#[test]
+fn known_points_of_the_burning_ship() {
+    // For real c the fold changes nothing, so these match the Mandelbrot set.
+    for (re, inside) in [(-2.0, true), (-1.0, true), (0.26, false), (-2.01, false)] {
+        assert_eq!(is_inside(Fractal::BurningShip, re, 0.0), inside, "{re}");
+    }
+    // By hand: c = i repeats (i, -1 + i, -i, ...) and c = -i escapes. The other way round
+    // would mean the ship is upside down.
+    assert!(is_inside(Fractal::BurningShip, 0.0, 1.0));
+    assert!(!is_inside(Fractal::BurningShip, 0.0, -1.0));
 }
 
 #[test]
@@ -161,6 +185,28 @@ fn every_place_shows_something() {
             colours.len()
         );
     }
+}
+
+#[test]
+fn a_cancelled_picture_stops_early() {
+    let scene = Scene {
+        fractal: Fractal::Mandelbrot,
+        view: View::HOME,
+        palette: &PALETTES[0],
+        detail: 1.0,
+    };
+    let checks = AtomicUsize::new(0);
+    let cancelled = || checks.fetch_add(1, Ordering::Relaxed) >= 5;
+    assert!(render(&scene, 16, 10_000, 1, cancelled).is_none());
+    // One check per row: far fewer than 10,000 means the other rows were skipped.
+    assert!(checks.into_inner() < 5_000);
+}
+
+#[test]
+fn saved_images_have_the_shape_of_the_window() {
+    assert_eq!(size_4k((1280.0, 720.0)), (3840, 2160));
+    assert_eq!(size_4k((1000.0, 1000.0)), (3840, 3840));
+    assert_eq!(size_4k((600.0, 1200.0)), (1920, 3840));
 }
 
 #[test]

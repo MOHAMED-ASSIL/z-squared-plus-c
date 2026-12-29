@@ -12,7 +12,7 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use fractal_explorer::colour::PALETTES;
 use fractal_explorer::complex::{complex, Complex};
 use fractal_explorer::fractal::Fractal;
-use fractal_explorer::renderer::{render, save_numbered, Picture, Renderer, Scene};
+use fractal_explorer::renderer::{render, save_numbered, size_4k, Picture, Renderer, Scene};
 use fractal_explorer::view::View;
 use macroquad::prelude::*;
 use panel::{Action, Panel, Status};
@@ -47,8 +47,9 @@ struct App {
 
     preview: Renderer,
     preview_shown: Option<Shown>,
-    /// The Julia set most recently opened, and where to return to after leaving it.
+    /// The Julia set most recently opened.
     julia: Fractal,
+    /// Where we last were in the Mandelbrot set, to return to from a Julia set.
     way_back: View,
 
     panel: Panel,
@@ -138,7 +139,11 @@ impl App {
         }
     }
 
+    /// Show a fractal from its start view.
     fn open(&mut self, fractal: Fractal) {
+        if self.scene.fractal == Fractal::Mandelbrot {
+            self.way_back = self.scene.view;
+        }
         if matches!(fractal, Fractal::Julia(_)) {
             self.julia = fractal;
         }
@@ -158,10 +163,7 @@ impl App {
     /// Right-click: from the Mandelbrot set into the matching Julia set, and back again.
     fn switch_julia(&mut self) {
         match self.scene.fractal {
-            Fractal::Mandelbrot => {
-                self.way_back = self.scene.view;
-                self.open(Fractal::Julia(self.point_under_mouse()));
-            }
+            Fractal::Mandelbrot => self.open(Fractal::Julia(self.point_under_mouse())),
             Fractal::Julia(_) => {
                 self.open(Fractal::Mandelbrot);
                 self.scene.view = self.way_back;
@@ -171,7 +173,8 @@ impl App {
         }
     }
 
-    /// Draw the current view in 4K on another thread and save it.
+    /// Draw the current view in 4K on another thread and save it. The image has the same
+    /// shape as the window, so it shows exactly what is on screen.
     fn save(&mut self) {
         if self.saving {
             return;
@@ -180,8 +183,8 @@ impl App {
         // Stays up until the thread below reports back.
         self.say("Drawing a 4K image...".to_string(), f64::INFINITY);
         let (scene, sender) = (self.scene, self.saved.0.clone());
+        let (width, height) = size_4k(screen_size());
         std::thread::spawn(move || {
-            let (width, height) = (3840, 2160);
             let pixels = render(&scene, width, height, 2, || false).expect("never cancelled");
             let message = match save_numbered(Path::new(""), width, height, &pixels) {
                 Ok(path) => format!("Saved {}", path.display()),

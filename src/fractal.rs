@@ -49,7 +49,7 @@ impl Fractal {
         match self {
             Fractal::Mandelbrot | Fractal::Julia(_) => "z → z² + c",
             Fractal::Cubic => "z → z³ + c",
-            Fractal::BurningShip => "z → (|x| + |y|i)² + c",
+            Fractal::BurningShip => "z → (|x| - |y|i)² + c",
         }
     }
 
@@ -166,8 +166,9 @@ impl Fractal {
 }
 
 /// The Burning Ship folds the plane into one quarter before squaring. This applies the
-/// mirror flips that fold `z` to any `arrow`. (The lower quarter is used so that the
-/// ship sails the right way up.)
+/// mirror flips that fold `z` to any `arrow`. The usual formula is (|x| + |y|i)² + c, but
+/// it draws the ship upside down when the imaginary axis points up. Using -|y| instead
+/// gives its mirror image, with the ship the right way up.
 fn fold(z: Complex, arrow: Complex) -> Complex {
     complex(arrow.re * z.re.signum(), -arrow.im * z.im.signum())
 }

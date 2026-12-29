@@ -36,7 +36,10 @@ point of the plane has its own Julia set: move the mouse to see it change.
 | Mandelbrot | `z² + c` |
 | Julia | `z² + c`, with `c` fixed |
 | Cubic | `z³ + c` |
-| Burning Ship | (\|x\| + \|y\|i)² + c, where `z = x + yi` |
+| Burning Ship | (\|x\| - \|y\|i)² + c, where `z = x + yi` |
+
+The Burning Ship is usually written with `+`. The `-` draws its mirror image, so the ship is
+the right way up.
 
 ## The problem and the solution
 
@@ -58,7 +61,7 @@ over a million pixels, and each may need thousands of steps.
 - Four fractals, eight places to visit and five colour palettes
 - Light and shadow worked out from the slope of the fractal
 - A live Julia set, and the path of `z`, for the point under the mouse
-- 4K image export
+- 4K image export, in the shape of the window
 
 ## Run it
 
@@ -100,7 +103,7 @@ Read the files in this order. Each one builds on the one before.
 | `src/places.rs` | The list of places to visit |
 | `src/panel.rs` | The control panel |
 | `src/main.rs` | The window, tying everything together |
-| `tests/maths.rs` | Checks against known mathematical facts, and that drawing and saving work |
+| `tests/maths.rs` | Checks against known mathematical facts, and that drawing, moving and saving work |
 | `examples/gallery.rs` | Redraws the places in `gallery/` |
 
 ```

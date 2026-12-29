@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2021"
 description = "Explore the Mandelbrot set and its relatives"
 license = "MIT"
+repository = "https://github.com/MOHAMED-ASSIL/z-squared-plus-c"
 
 [dependencies]
 macroquad = "0.4"

@@ -82,7 +82,7 @@ pub fn render(
     // A shared to-do list of rows. Each thread takes the next row when it is ready, so
     // threads that get easy rows simply do more of them.
     let rows = Mutex::new(pixels.chunks_mut(width * 4).enumerate());
-    // Leave one core free so the window stays smooth.
+    // Use one thread fewer than there are cores, to leave room for the window.
     let cores = std::thread::available_parallelism().map_or(4, usize::from);
     let threads = (cores - 1).max(1);
 
@@ -187,6 +187,13 @@ fn work(inbox: Receiver<Job>, outbox: Sender<Picture>, newest: Arc<AtomicUsize>)
             }
         }
     }
+}
+
+/// The size of a 4K image with the same shape as the window: its longer side is 3840 pixels.
+pub fn size_4k(window: (f64, f64)) -> (usize, usize) {
+    let scale = 3840.0 / window.0.max(window.1);
+    let pixels = |length: f64| ((length * scale).round() as usize).max(1);
+    (pixels(window.0), pixels(window.1))
 }
 
 /// Save a picture as `fractal-1.png`, or the next number that is free.
