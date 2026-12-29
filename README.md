@@ -65,12 +65,15 @@ over a million pixels, and each may need thousands of steps.
 
 ## Run it
 
+**Windows:** download `fractal-explorer.exe` from the
+[latest release](https://github.com/MOHAMED-ASSIL/z-squared-plus-c/releases/latest) and open
+it. There is nothing to install.
+
+**From source:** install [Rust](https://rustup.rs), then run:
+
 ```
 cargo run --release
 ```
-
-This needs [Rust](https://rustup.rs). On Windows, the finished program is one file,
-`target/release/fractal-explorer.exe`, which runs without it.
 
 Developed and tested on Windows.
 
